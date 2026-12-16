@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Handy-Mander — Automated Intake, Scheduling &amp; Airtable CRM Demo</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Top Demo Banner -->
+  <div class="bg-slate-900 text-slate-200 text-xs py-2 px-4 text-center border-b border-slate-800">
+    <span class="font-semibold text-sky-400">Workflow Automation Demo</span>
+    <span class="hidden sm:inline"> — Built for The Handy-Mander (Arvada, CO) · Upgrades existing intake &amp; email-link scheduling into simulated Airtable CRM + Follow-Up Previews</span>
+  </div>
+
+  <!-- Prominent Demo Notice -->
+  <div class="bg-amber-50 text-amber-950 text-xs py-2 px-4 text-center border-b border-amber-200 flex items-center justify-center gap-2">
+    <i data-lucide="info" class="w-4 h-4 text-amber-700 shrink-0"></i>
+    <span><strong>Interactive demonstration only.</strong> No real customer information is transmitted, and no emails, text messages, appointments, or CRM updates are actually created.</span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-sm">
+            <i data-lucide="wrench" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <div class="font-bold text-slate-900 text-sm sm:text-base leading-tight">The Handy-Mander</div>
+            <div class="text-[11px] text-slate-500 leading-tight">9524 W 77th Dr, Arvada, CO · 5.0 ★ (18 Reviews) · (303) 519-2262</div>
+          </div>
+        </div>
+        <span class="md:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-bold border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span id="mobile-pipeline-count">4 Demo Records</span>
+        </span>
+      </div>
+
+      <!-- 3-Stage Workflow Switcher -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="tablist">
+          <button type="button" id="tab-intake" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-sky-700 shadow-sm whitespace-nowrap transition-all">
+            1. Structured Intake &amp; Calendar
+          </button>
+          <button type="button" id="tab-notifications" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all">
+            2. Email &amp; SMS Previews
+          </button>
+          <button type="button" id="tab-crm" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 whitespace-nowrap transition-all flex items-center gap-1.5">
+            <span>3. Simulated Airtable CRM</span>
+            <span id="crm-badge" class="px-1.5 py-0.5 rounded-full bg-sky-600 text-white text-[10px] font-bold">4</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- STAGE 1: STRUCTURED INTAKE & APPOINTMENT CALENDAR -->
+    <section id="view-intake" class="space-y-6">
+      <!-- Before vs After Callout -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex items-start gap-3">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+            <i data-lucide="zap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900">Drop-In Upgrade: Structured Intake + Appointment Requests</h1>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Replaces the generic quote form and <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-800">mailto:</code> scheduling link—no full website rebuild required.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs shrink-0">
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">Step 1: Category &amp; Details</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 font-medium">Step 2: Pick Slot</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-400"></i>
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Simulated Airtable Sync</span>
+        </div>
+      </div>
+
+      <form id="intake-form" class="grid lg:grid-cols-12 gap-6 items-start">
+        <!-- Left Column: Structured Project Intake -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <i data-lucide="clipboard-list" class="w-4 h-4 text-sky-600"></i>
+              <span>Project Details &amp; Repair Category</span>
+            </h2>
+            <span class="text-[11px] font-semibold text-slate-400">Customer Form</span>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="hm-name" class="block text-xs font-semibold text-slate-700 mb-1">Full Name *</label>
+              <input id="hm-name" type="text" required placeholder="e.g., Jordan Miller" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <div>
+              <label for="hm-phone" class="block text-xs font-semibold text-slate-700 mb-1">Phone Number *</label>
+              <input id="hm-phone" type="tel" required placeholder="(303) 555-0174" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label for="hm-email" class="block text-xs font-semibold text-slate-700 mb-1">Email Address *</label>
+              <input id="hm-email" type="email" required placeholder="jordan@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+            <div>
+              <label for="hm-address" class="block text-xs font-semibold text-slate-700 mb-1">Service Address (Arvada / Metro) *</label>
+              <input id="hm-address" type="text" required placeholder="7810 Ralston Rd, Arvada, CO" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600" />
+            </div>
+          </div>
+
+          <!-- Repair Category Selector -->
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-2">Repair Category * <span class="font-normal text-slate-500">(Select primary category)</span></label>
+            <div id="category-pills" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Job Size -->
+          <div>
+            <label for="hm-size" class="block text-xs font-semibold text-slate-700 mb-1">Estimated Job Size</label>
+            <select id="hm-size" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+              <option value="Quick Fix (< 2 hrs)">Quick Fix (&lt; 2 hours)</option>
+              <option value="Half-Day Project (2–4 hrs)">Half-Day Project (2–4 hours)</option>
+              <option value="Full-Day / Multi-Task">Full-Day / Multi-Task List</option>
+            </select>
+          </div>
+
+          <!-- Project Description -->
+          <div>
+            <label for="hm-desc" class="block text-xs font-semibold text-slate-700 mb-1">Project Description *</label>
+            <textarea id="hm-desc" rows="3" required placeholder="Describe what needs repairing, dimensions, or any materials already on hand..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-sky-600"></textarea>
+          </div>
+
+          <!-- Photo Attachment -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-semibold text-slate-700">Project Photos / Attachments</label>
+              <button type="button" id="btn-sample-attachment" class="text-xs font-semibold text-sky-700 hover:text-sky-600 underline">+ Attach Sample Photo</button>
+            </div>
+            <label for="hm-photos" class="flex items-center justify-center gap-2 border-2 border-dashed border-slate-300 hover:border-sky-600 rounded-xl p-4 cursor-pointer bg-slate-50 transition-colors text-xs text-slate-600">
+              <i data-lucide="paperclip" class="w-4 h-4 text-sky-600"></i>
+              <span>Upload photos of the repair area (optional)</span>
+              <input id="hm-photos" type="file" accept="image/*" multiple class="hidden" />
+            </label>
+            <div id="hm-photo-list" class="mt-2.5 flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Appointment Calendar -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <i data-lucide="calendar-clock" class="w-4 h-4 text-sky-600"></i>
+              <span>Request Appointment Window</span>
+            </h2>
+            <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[11px] font-semibold">Request only (not confirmed)</span>
+          </div>
+
+          <p class="text-xs text-slate-600">Select a preferred date and arrival window to request an estimate or repair visit (calendar selections are requests, not confirmed bookings):</p>
+
+          <!-- Date Picker Grid -->
+          <div>
+            <div class="text-xs font-semibold text-slate-700 mb-2">1. Choose a preferred date</div>
+            <div id="calendar-dates" class="grid grid-cols-3 gap-2"></div>
+          </div>
+
+          <!-- Time Window Picker -->
+          <div>
+            <div class="text-xs font-semibold text-slate-700 mb-2">2. Choose Arrival Window</div>
+            <div id="calendar-times" class="space-y-2"></div>
+          </div>
+
+          <!-- Selected Summary Box -->
+          <div class="bg-sky-50 border border-sky-200 rounded-xl p-4 text-xs space-y-1.5">
+            <div class="font-bold text-sky-900 flex items-center gap-1.5">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sky-600"></i>
+              <span>What happens in this demo when you click Submit:</span>
+            </div>
+            <ul class="text-sky-800 space-y-1 pl-4 list-disc">
+              <li>Saves a structured demo record in <strong>browser storage</strong> (simulated Airtable CRM)</li>
+              <li>Generates an instant <strong>Email + SMS preview</strong> (no messages are sent)</li>
+              <li>Logs your requested window (not a confirmed booking): <strong id="selected-slot-preview">your preferred window</strong></li>
+              <li>Simulates a <strong>24-hour follow-up reminder</strong> status in the demo pipeline</li>
+            </ul>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 px-5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            <span>Submit Demo Request &amp; Preview Workflow</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- STAGE 2: AUTOMATED ACKNOWLEDGMENTS -->
+    <section id="view-notifications" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Simulated Customer Acknowledgments &amp; Owner Alerts</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Preview the sample email, SMS, and owner alert generated locally in your browser (no real emails, texts, or calendar bookings are sent).</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <label for="notif-lead-select" class="text-xs font-semibold text-slate-600">Preview for Lead:</label>
+          <select id="notif-lead-select" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-sky-600"></select>
+        </div>
+      </div>
+
+      <div id="notifications-preview-grid" class="grid lg:grid-cols-3 gap-6"></div>
+    </section>
+
+    <!-- STAGE 3: AIRTABLE CRM & FOLLOW-UP REMINDERS -->
+    <section id="view-crm" class="hidden space-y-6">
+      <!-- KPI Bar -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Demo Leads (Browser Storage)</div>
+          <div id="hm-kpi-total" class="text-2xl font-extrabold text-slate-900 mt-1">4</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Simulated Scheduled</div>
+          <div id="hm-kpi-scheduled" class="text-2xl font-extrabold text-emerald-600 mt-1">1</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Follow-Ups Due (Demo)</div>
+          <div id="hm-kpi-followups" class="text-2xl font-extrabold text-amber-600 mt-1">2</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+          <div class="text-xs text-slate-500 font-medium">Target Response (Live)</div>
+          <div class="text-2xl font-extrabold text-sky-600 mt-1">&lt; 10 sec</div>
+        </div>
+      </div>
+
+      <!-- CRM Table Card -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="font-bold text-slate-900 text-base flex items-center gap-2">
+              <i data-lucide="table-2" class="w-4 h-4 text-sky-600"></i>
+              <span>Simulated Airtable Base: Handy-Mander Project Pipeline</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Records are saved in browser storage and the Airtable connection is simulated. Update statuses, simulate confirmations, or log demo follow-ups below.</p>
+          </div>
+          <div class="flex gap-4 text-xs font-semibold text-sky-700 underline"><button type="button" onclick="exportCSV()">Export CSV for Airtable</button><button type="button" onclick="resetDemo()">Reset demo data</button></div>
+<div id="crm-filter-pills" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead class="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
+              <tr>
+                <th class="py-3 px-4 font-semibold">Client &amp; Address</th>
+                <th class="py-3 px-4 font-semibold">Repair Category &amp; Scope</th>
+                <th class="py-3 px-4 font-semibold">Requested Slot</th>
+                <th class="py-3 px-4 font-semibold">CRM Status</th>
+                <th class="py-3 px-4 font-semibold">Reminder Automation</th>
+                <th class="py-3 px-4 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="crm-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Automation Activity Log -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+        <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2 mb-3">
+          <i data-lucide="activity" class="w-4 h-4 text-sky-600"></i>
+          <span>Recent Demo Activity Log</span>
+        </h3>
+        <div id="activity-log" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Toast Banner -->
+  <div id="hm-toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl text-xs font-medium flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+    <span id="hm-toast-msg"></span>
+  </div>
+
+  <script>
+const clean=s=>s.replace(/</g,"‹").replace(/>/g,"›").replace(/"/g,"”");
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function addPhotos(files,list,done){Array.from(files).filter(f=>f.type.startsWith("image/")).forEach(f=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,800/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);list.push(c.toDataURL("image/jpeg",.75));URL.revokeObjectURL(u);done()};i.src=u})}
+function enableDrop(el,list,done){["dragover","drop"].forEach(t=>el.addEventListener(t,e=>{e.preventDefault();if(t==="drop")addPhotos(e.dataTransfer.files,list(),done)}))}
+    const CATEGORIES = [
+      { id: "Carpentry & Trim", icon: "hammer" },
+      { id: "Drywall & Patching", icon: "paint-roller" },
+      { id: "Doors & Windows", icon: "door-open" },
+      { id: "Plumbing Fixtures", icon: "droplets" },
+      { id: "Electrical & Lighting", icon: "lightbulb" },
+      { id: "Deck & Exterior", icon: "fence" },
+      { id: "General Honey-Do List", icon: "list-checks" }
+    ];
+
+    const DATES = (() => { const out = [], d = new Date(); while (out.length < 6) { d.setDate(d.getDate() + 1); if (d.getDay() % 6) { const t = d.toLocaleDateString("en-US", {weekday: "short", month: "short", day: "numeric"}); out.push({id: t, label: t, tag: "Request"}); } } return out; })();
+    const TIMES = [
+      { id: "8:30 AM – 10:30 AM", label: "Morning Arrival (8:30 AM – 10:30 AM)" },
+      { id: "11:00 AM – 1:00 PM", label: "Midday Arrival (11:00 AM – 1:00 PM)" },
+      { id: "2:00 PM – 4:00 PM", label: "Afternoon Arrival (2:00 PM – 4:00 PM)" }
+    ];
+
+    let selectedCategory = "Doors & Windows";
+    let selectedDate = DATES[0].id;
+    let selectedTime = "8:30 AM – 10:30 AM";
+    let attachedPhotos = [];
+    let crmFilter = "All";
+    let selectedNotifLeadId = "HM-204";
+
+    let crmLeads = [
+      {
+        id: "HM-204",
+        name: "Rachel Greenwald",
+        email: "rgreenwald@example.com",
+        phone: "(303) 555-0161",
+        address: "8145 W 74th Ave, Arvada, CO",
+        category: "Doors & Windows",
+        size: "Quick Fix (< 2 hrs)",
+        description: "Back patio storm door latch is misaligned and won't seal properly.",
+        slot: "Wed, Dec 16 · 8:30 AM – 10:30 AM",
+        status: "New Lead",
+        reminder: "24h Auto-Reminder Armed",
+        photosCount: 1,
+        createdAt: "Today, 10:05 AM"
+      },
+      {
+        id: "HM-203",
+        name: "Tom & Lisa Nguyen",
+        email: "tnguyen@example.com",
+        phone: "(720) 555-0193",
+        address: "6420 Garrison St, Arvada, CO",
+        category: "Drywall & Patching",
+        size: "Half-Day Project (2–4 hrs)",
+        description: "Two ceiling drywall patches after plumbing repair + texture match.",
+        slot: "Thu, Dec 17 · 11:00 AM – 1:00 PM",
+        status: "Follow-Up Due",
+        reminder: "Follow-Up Due Today",
+        photosCount: 2,
+        createdAt: "Yesterday"
+      },
+      {
+        id: "HM-202",
+        name: "Greg Callahan",
+        email: "gcallahan@example.com",
+        phone: "(303) 555-0118",
+        address: "9102 W 80th Ave, Arvada, CO",
+        category: "Deck & Exterior",
+        size: "Full-Day / Multi-Task",
+        description: "Replace 4 loose cedar deck boards and tighten stair railing.",
+        slot: "Fri, Dec 18 · 8:30 AM – 10:30 AM",
+        status: "Scheduled",
+        reminder: "Confirmed · Reminder 24h Prior",
+        photosCount: 1,
+        createdAt: "2 days ago"
+      },
+      {
+        id: "HM-201",
+        name: "Monica Alvarez",
+        email: "malvarez@example.com",
+        phone: "(303) 555-0147",
+        address: "7315 Wadsworth Blvd, Arvada, CO",
+        category: "Electrical & Lighting",
+        size: "Quick Fix (< 2 hrs)",
+        description: "Swap out two dining room pendant fixtures and a dimmer switch.",
+        slot: "Mon, Dec 21 · 2:00 PM – 4:00 PM",
+        status: "Estimate Sent",
+        reminder: "Auto-Follow-Up in 18h",
+        photosCount: 0,
+        createdAt: "3 days ago"
+      }
+    ];
+
+    let activityLogs = [
+      { time: "10:05 AM", text: "Saved HM-204 (Rachel Greenwald — Doors & Windows) to browser storage (simulated Airtable sync)." },
+      { time: "10:05 AM", text: "Demo confirmation prepared for rgreenwald@example.com." },
+      { time: "9:00 AM", text: "Simulated follow-up reminder armed for HM-203 (Tom & Lisa Nguyen — Drywall & Patching)." }
+    ];
+
+    function renderCategoryPills() {
+      const el = document.getElementById("category-pills");
+      el.innerHTML = CATEGORIES.map(cat => {
+        const active = cat.id === selectedCategory;
+        return `
+          <button type="button" data-cat="${cat.id}" class="flex items-center gap-2 px-3 py-2.5 rounded-xl border text-xs font-semibold text-left transition-all ${active ? "bg-sky-600 text-white border-sky-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-400"}">
+            <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 shrink-0"></i>
+            <span class="truncate">${cat.id}</span>
+          </button>
+        `;
+      }).join("");
+      el.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedCategory = btn.dataset.cat;
+          renderCategoryPills();
+        });
+      });
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderCalendar() {
+      const datesEl = document.getElementById("calendar-dates");
+      datesEl.innerHTML = DATES.map(d => {
+        const active = d.id === selectedDate;
+        return `
+          <button type="button" data-date="${d.id}" class="p-2.5 rounded-xl border text-left transition-all ${active ? "bg-sky-600 text-white border-sky-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-400"}">
+            <div class="text-xs font-bold">${d.label}</div>
+            <div class="text-[10px] ${active ? "text-sky-100" : "text-slate-500"}">${d.tag}</div>
+          </button>
+        `;
+      }).join("");
+      datesEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedDate = btn.dataset.date;
+          renderCalendar();
+        });
+      });
+
+      const timesEl = document.getElementById("calendar-times");
+      timesEl.innerHTML = TIMES.map(t => {
+        const active = t.id === selectedTime;
+        return `
+          <button type="button" data-time="${t.id}" class="w-full px-3.5 py-2.5 rounded-xl border text-xs font-semibold flex items-center justify-between transition-all ${active ? "bg-sky-600 text-white border-sky-600 shadow-sm" : "bg-slate-50 text-slate-700 border-slate-200 hover:border-sky-400"}">
+            <span>${t.label}</span>
+            <span class="text-[10px] ${active ? "text-sky-100" : "text-emerald-600 font-bold"}">${active ? "Selected" : "Choose"}</span>
+          </button>
+        `;
+      }).join("");
+      timesEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedTime = btn.dataset.time;
+          renderCalendar();
+        });
+      });
+
+      document.getElementById("selected-slot-preview").textContent = `${selectedDate} · ${selectedTime}`;
+    }
+
+    function renderAttachedPhotos() {
+      const list = document.getElementById("hm-photo-list");
+      list.innerHTML = attachedPhotos.map((p, idx) => `
+        <div class="relative w-16 h-16 rounded-lg overflow-hidden border border-slate-200 shadow-sm">
+          <img src="${p}" alt="Attachment ${idx + 1}" class="w-full h-full object-cover" />
+          <button type="button" onclick="removeAttachment(${idx})" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-slate-900/80 text-white text-[10px] flex items-center justify-center hover:bg-red-600">×</button>
+        </div>
+      `).join("");
+    }
+
+    function removeAttachment(idx) {
+      attachedPhotos.splice(idx, 1);
+      renderAttachedPhotos();
+    }
+
+    document.getElementById("hm-photos").addEventListener("change", e => {
+      addPhotos(e.target.files, attachedPhotos, renderAttachedPhotos); e.target.value = "";
+    });
+
+    document.getElementById("btn-sample-attachment").addEventListener("click", () => {
+      const sampleSvg = "data:image/svg+xml;utf8," + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="150" viewBox="0 0 200 150"><rect width="200" height="150" fill="#e2e8f0"/><rect x="35" y="20" width="130" height="110" rx="6" fill="#cbd5e1" stroke="#475569" stroke-width="4"/><circle cx="145" cy="78" r="7" fill="#0284c7"/><text x="100" y="142" font-family="sans-serif" font-size="11" fill="#334155" text-anchor="middle">Door Latch Photo</text></svg>`
+      );
+      attachedPhotos.push(sampleSvg);
+      renderAttachedPhotos();
+      showToast("Sample repair photo attached");
+    });
+
+    document.getElementById("intake-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = clean(document.getElementById("hm-name").value.trim());
+      const phone = clean(document.getElementById("hm-phone").value.trim());
+      const email = clean(document.getElementById("hm-email").value.trim());
+      const address = clean(document.getElementById("hm-address").value.trim());
+      const size = document.getElementById("hm-size").value;
+      const description = clean(document.getElementById("hm-desc").value.trim());
+
+      const newId = "HM-" + (Math.max(...crmLeads.map(l => +l.id.slice(3))) + 1);
+      const newLead = {
+        id: newId,
+        name,
+        email,
+        phone,
+        address,
+        category: selectedCategory,
+        size,
+        description,
+        slot: `${selectedDate} · ${selectedTime}`,
+        status: "New Lead",
+        reminder: "24h Auto-Reminder Armed",
+        photosCount: attachedPhotos.length,
+        createdAt: "Just now"
+      };
+
+      crmLeads.unshift(newLead);
+      selectedNotifLeadId = newId;
+      activityLogs.unshift(
+        { time: "Just now", text: `Saved ${newId} (${name} — ${selectedCategory}) to browser storage (simulated Airtable sync).` },
+        { time: "Just now", text: `Demo acknowledgment prepared for ${email} for ${newLead.slot}.` }
+      );
+
+      renderNotifications();
+      renderCRM();
+      e.target.reset();
+      attachedPhotos = [];
+      renderAttachedPhotos();
+
+      switchTab("notifications");
+      showToast(`Demo workflow previewed for ${name} (${newId}) — saved in browser storage.`);
+    });
+
+    function renderNotifications() {
+      const selectEl = document.getElementById("notif-lead-select");
+      selectEl.innerHTML = crmLeads.map(l => `<option value="${l.id}" ${l.id === selectedNotifLeadId ? "selected" : ""}>${l.id} · ${l.name} (${l.category})</option>`).join("");
+
+      const lead = crmLeads.find(l => l.id === selectedNotifLeadId) || crmLeads[0];
+      const grid = document.getElementById("notifications-preview-grid");
+
+      grid.innerHTML = `
+        <!-- Card 1: Customer Email -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700">
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>1. Customer Email (Preview)</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Preview</span>
+            </div>
+            <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 text-xs space-y-2">
+              <div class="text-slate-500"><strong>From:</strong> Thehandymander@gmail.com</div>
+              <div class="text-slate-500"><strong>To:</strong> ${lead.email}</div>
+              <div class="text-slate-800 font-semibold border-b border-slate-200 pb-2">Subject: We received your ${lead.category} request (${lead.id})</div>
+              <p class="text-slate-600 leading-relaxed">
+                Hi ${lead.name},<br/><br/>
+                Thanks for reaching out to <strong>The Handy-Mander</strong>! We've logged your <strong>${lead.category}</strong> project at <strong>${lead.address}</strong>.<br/><br/>
+                <strong>Requested Window:</strong> ${lead.slot}<br/>
+                <strong>Estimated Scope:</strong> ${lead.size}<br/><br/>
+                We'll confirm your appointment or send an estimate shortly. Need to adjust? Call (303) 519-2262.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2: Customer SMS -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700">
+                <i data-lucide="message-square" class="w-4 h-4"></i>
+                <span>2. Instant SMS (Preview)</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">Preview</span>
+            </div>
+            <div class="bg-slate-900 rounded-2xl p-4 text-slate-100 text-xs space-y-3">
+              <div class="text-[10px] text-slate-400 text-center">Text Message · Today</div>
+              <div class="bg-sky-600 text-white rounded-2xl rounded-tl-sm p-3 leading-relaxed">
+                Hi ${lead.name}! This is The Handy-Mander in Arvada. We received your ${lead.category} request (${lead.id}) for <strong>${lead.slot}</strong>. Reply YES to confirm or call (303) 519-2262.
+              </div>
+              <div class="text-[10px] text-emerald-400 flex items-center gap-1">
+                <i data-lucide="clock" class="w-3 h-3"></i>
+                <span>Demo state: follow-up reminder simulated at 24 hrs</span>
+              </div>
+            </div>
+          </div>
+          <button type="button" onclick="switchTab('crm')" class="mt-4 w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold text-xs transition-colors">
+            Inspect Record in Simulated CRM →
+          </button>
+        </div>
+
+        <!-- Card 3: Owner Alert & Calendar Request -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700">
+                <i data-lucide="calendar-check" class="w-4 h-4"></i>
+                <span>3. Owner Alert &amp; Slot Request</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Demo Preview</span>
+            </div>
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3.5 text-xs space-y-2">
+              <div class="font-bold text-slate-900">New Structured Lead: ${lead.id}</div>
+              <div><span class="text-slate-500">Client:</span> <strong>${lead.name}</strong> (${lead.phone})</div>
+              <div><span class="text-slate-500">Category:</span> <span class="px-1.5 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold">${lead.category}</span></div>
+              <div><span class="text-slate-500">Requested:</span> <strong>${lead.slot}</strong></div>
+              <div><span class="text-slate-500">Notes:</span> ${lead.description}</div>
+              <div><span class="text-slate-500">Attachments:</span> ${lead.photosCount} photo(s)</div>
+            </div>
+          </div>
+          <button type="button" onclick="confirmLeadSlot('${lead.id}')" class="mt-4 w-full py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs transition-colors">
+            Simulate Appointment Confirmation
+          </button>
+        </div>
+      `;
+      if (window.lucide) lucide.createIcons();
+    }
+
+    document.getElementById("notif-lead-select").addEventListener("change", (e) => {
+      selectedNotifLeadId = e.target.value;
+      renderNotifications();
+    });
+
+    function renderCRM() {
+      store.set("hm-demo", {crmLeads, activityLogs});
+      document.getElementById("crm-badge").textContent = crmLeads.length;
+      document.getElementById("mobile-pipeline-count").textContent = `${crmLeads.length} Demo Records`;
+      document.getElementById("hm-kpi-total").textContent = crmLeads.length;
+      document.getElementById("hm-kpi-scheduled").textContent = crmLeads.filter(l => l.status === "Scheduled").length;
+      document.getElementById("hm-kpi-followups").textContent = crmLeads.filter(l => l.status === "New Lead" || l.status === "Follow-Up Due").length;
+
+      const filters = ["All", "New Lead", "Estimate Sent", "Follow-Up Due", "Scheduled"];
+      const filterEl = document.getElementById("crm-filter-pills");
+      filterEl.innerHTML = filters.map(f => {
+        const active = f === crmFilter;
+        return `<button type="button" data-f="${f}" class="px-3 py-1 rounded-lg text-xs font-semibold border transition-all ${active ? "bg-sky-600 text-white border-sky-600" : "bg-white text-slate-600 border-slate-200 hover:border-slate-400"}">${f}</button>`;
+      }).join("");
+      filterEl.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          crmFilter = btn.dataset.f;
+          renderCRM();
+        });
+      });
+
+      const visible = crmFilter === "All" ? crmLeads : crmLeads.filter(l => l.status === crmFilter);
+      const tbody = document.getElementById("crm-table-body");
+      tbody.innerHTML = visible.map(lead => `
+        <tr class="hover:bg-slate-50/80">
+          <td class="py-3.5 px-4 align-top">
+            <div class="font-bold text-slate-900">${lead.name} <span class="text-[11px] font-normal text-slate-400">${lead.id}</span></div>
+            <div class="text-xs text-slate-600">${lead.address}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${lead.phone}</div>
+          </td>
+          <td class="py-3.5 px-4 align-top max-w-xs">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-sky-50 text-sky-800 text-xs font-semibold">${lead.category}</span>
+            <span class="inline-block px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[11px] ml-1">${lead.size}</span>
+            <p class="text-xs text-slate-600 mt-1">${lead.description}</p>
+          </td>
+          <td class="py-3.5 px-4 align-top text-xs font-medium text-slate-800">
+            ${lead.slot}
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <select onchange="updateCRMStatus('${lead.id}', this.value)" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-sky-600">
+              ${["New Lead", "Estimate Sent", "Follow-Up Due", "Scheduled", "Completed"].map(s => `<option value="${s}" ${lead.status === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </td>
+          <td class="py-3.5 px-4 align-top">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold ${lead.status === "Follow-Up Due" ? "bg-amber-100 text-amber-800" : "bg-emerald-50 text-emerald-700"}">
+              ${lead.reminder}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 align-top text-right whitespace-nowrap space-x-1.5">
+            <button type="button" onclick="triggerFollowUp('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors">
+              Log Demo Follow-Up
+            </button>
+            <button type="button" onclick="confirmLeadSlot('${lead.id}')" class="px-2.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition-colors">
+              Simulate Confirm
+            </button>
+          </td>
+        </tr>
+      `).join("");
+
+      const logEl = document.getElementById("activity-log");
+      logEl.innerHTML = activityLogs.slice(0, 6).map(item => `
+        <div class="flex items-center gap-2.5 py-1.5 border-b border-slate-100 last:border-0">
+          <span class="text-[11px] font-mono text-slate-400 shrink-0">${item.time}</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-sky-500 shrink-0"></span>
+          <span class="text-slate-700">${item.text}</span>
+        </div>
+      `).join("");
+    }
+
+    function updateCRMStatus(id, status) {
+      const lead = crmLeads.find(l => l.id === id);
+      if (lead) {
+        lead.status = status;
+        activityLogs.unshift({ time: "Just now", text: `Updated ${id} (${lead.name}) status to "${status}".` });
+        renderCRM();
+        showToast(`${lead.name} updated to "${status}"`);
+      }
+    }
+
+    function triggerFollowUp(id) {
+      const lead = crmLeads.find(l => l.id === id);
+      if (lead) {
+        lead.reminder = "Demo Follow-Up Logged";
+        if (lead.status === "Follow-Up Due") lead.status = "Estimate Sent";
+        activityLogs.unshift({ time: "Just now", text: `Demo follow-up logged for ${lead.name} (${lead.email}).` });
+        renderCRM();
+        showToast(`Demo: follow-up logged for ${lead.name}`);
+      }
+    }
+
+    function confirmLeadSlot(id) {
+      const lead = crmLeads.find(l => l.id === id);
+      if (lead) {
+        lead.status = "Scheduled";
+        lead.reminder = "Confirmed · Reminder 24h Prior";
+        activityLogs.unshift({ time: "Just now", text: `Confirmed appointment for ${lead.name} (${lead.slot}) (demo: invite not actually sent).` });
+        renderCRM();
+        renderNotifications();
+        showToast(`Demo: marked ${lead.slot} as scheduled for ${lead.name} (no booking sent)`);
+      }
+    }
+
+    function switchTab(tab) {
+      const views = {
+        intake: document.getElementById("view-intake"),
+        notifications: document.getElementById("view-notifications"),
+        crm: document.getElementById("view-crm")
+      };
+      const btns = {
+        intake: document.getElementById("tab-intake"),
+        notifications: document.getElementById("tab-notifications"),
+        crm: document.getElementById("tab-crm")
+      };
+
+      Object.keys(views).forEach(k => {
+        if (k === tab) {
+          views[k].classList.remove("hidden");
+          btns[k].classList.add("bg-white", "text-sky-700", "shadow-sm");
+          btns[k].classList.remove("text-slate-600");
+        } else {
+          views[k].classList.add("hidden");
+          btns[k].classList.remove("bg-white", "text-sky-700", "shadow-sm");
+          btns[k].classList.add("text-slate-600");
+        }
+      });
+
+      if (tab === "notifications") renderNotifications();
+      if (tab === "crm") renderCRM();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    let hmToastTimer;
+    function showToast(msg) {
+      const t = document.getElementById("hm-toast");
+      document.getElementById("hm-toast-msg").textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(hmToastTimer);
+      hmToastTimer = setTimeout(() => t.classList.add("hidden"), 3000);
+    }
+
+    document.getElementById("tab-intake").addEventListener("click", () => switchTab("intake"));
+    document.getElementById("tab-notifications").addEventListener("click", () => switchTab("notifications"));
+    document.getElementById("tab-crm").addEventListener("click", () => switchTab("crm"));
+
+    function exportCSV() {
+      const keys = ["id","name","phone","email","address","category","size","description","slot","status"];
+      const cell = v => '"' + String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""') + '"';
+      const csv = [keys, ...crmLeads.map(l => keys.map(k => l[k]))].map(row => row.map(cell).join(",")).join("\r\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], {type: "text/csv"}));
+      a.download = "handy-mander-leads.csv"; a.click();
+    }
+    function resetDemo() { try { localStorage.removeItem("hm-demo"); } catch (e) {} location.reload(); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      crmLeads.forEach((l, i) => l.slot = DATES[i].id + l.slot.slice(l.slot.indexOf(" ·")));
+      const saved = store.get("hm-demo");
+      if (saved) { crmLeads = saved.crmLeads; activityLogs = saved.activityLogs; selectedNotifLeadId = crmLeads[0].id; }
+      enableDrop(document.querySelector('label[for="hm-photos"]'), () => attachedPhotos, renderAttachedPhotos);
+      renderCategoryPills();
+      renderCalendar();
+      renderNotifications();
+      renderCRM();
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
